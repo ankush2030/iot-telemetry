@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: platform
+  datasource:
+    url: jdbc:postgresql://localhost:5432/iot_platform
+    username: iot
+    password: iot
+  jpa:
+    open-in-view: false            # no lazy DB access from controllers; forces clean service-layer design
+    hibernate:
+      ddl-auto: validate           # Flyway creates tables; Hibernate only checks entities match
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC           # store all timestamps in UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  mvc:
+    problemdetails:
+      enabled: true                # Spring's own errors also come back as ProblemDetail JSON
+  docker:
+    compose:
+      lifecycle-management: start-only   # start Postgres with the app, leave it running when app stops
+server:
+  port: 8080
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+logging:
+  level:
+    org.flywaydb: info
+    # org.hibernate.SQL: debug     # uncomment to see every SQL query Hibernate runs
