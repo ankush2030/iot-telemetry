@@ -1,4 +1,4 @@
-package com.ankush.iot.platform.common.dto
+package com.ankush.iot.platform.common.dto;
 
 import org.springframework.data.domain.Page;
 
