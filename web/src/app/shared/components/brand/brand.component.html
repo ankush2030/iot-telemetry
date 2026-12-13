@@ -1,13 +1,11 @@
 <div class="brand">
-  <span class="brand__mark" aria-hidden="true">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-      <rect x="3" y="3" width="8" height="8" rx="2" fill="currentColor" />
-      <rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" opacity="0.45" />
-      <rect x="3" y="13" width="8" height="8" rx="2" fill="currentColor" opacity="0.45" />
-      <rect x="13" y="13" width="8" height="8" rx="2" fill="currentColor" />
-    </svg>
-  </span>
-  <span class="brand__name">PulseGrid</span>
+  <img
+    class="brand__logo"
+    src="assets/Pulsegrid%20Connected%20Wave%20Logo.png"
+    alt="PulseGrid"
+    width="108"
+    height="36"
+  />
   @if (scopeLabel(); as scope) {
     <span class="brand__scope">{{ scope }}</span>
   }
