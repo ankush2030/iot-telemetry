@@ -1,0 +1,47 @@
+<div class="app-page">
+  <app-page-header
+    title="Overview"
+    description="Your organization workspace and granted access permissions."
+  />
+
+  @if (user(); as currentUser) {
+    <section class="app-card app-card-padded summary-card">
+      <div class="app-form-grid-3">
+        <div class="app-card-sub summary-item">
+          <span class="app-text-caption">Signed in as</span>
+          <span class="summary-value">{{ currentUser.fullName }}</span>
+          <span class="app-text-caption mono">{{ currentUser.email }}</span>
+        </div>
+
+        <div class="app-card-sub summary-item">
+          <span class="app-text-caption">Organization ID</span>
+          <span class="summary-value tabular-nums">
+            #{{ currentUser.orgId ?? '—' }}
+          </span>
+        </div>
+
+        <div class="app-card-sub summary-item">
+          <span class="app-text-caption">Account status</span>
+          <div class="summary-status">
+            <app-status-chip [status]="currentUser.status" />
+          </div>
+        </div>
+      </div>
+
+      <div class="permissions-section">
+        <div class="app-h3">
+          Granted permissions ({{ currentUser.authorities.length }})
+        </div>
+        @if (currentUser.authorities.length > 0) {
+          <div class="permissions-list">
+            @for (code of currentUser.authorities; track code) {
+              <app-key-chip [value]="code" />
+            }
+          </div>
+        } @else {
+          <p class="app-text-muted">No permissions assigned to this role.</p>
+        }
+      </div>
+    </section>
+  }
+</div>

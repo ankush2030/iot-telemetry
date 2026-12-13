@@ -1,0 +1,39 @@
+<div class="app-page">
+  <app-page-header
+    title="Asset types"
+    description="Device and equipment templates with typed data point schemas."
+  >
+    <button mat-flat-button type="button" (click)="openCreate()">
+      <mat-icon>add</mat-icon>
+      <span>Add asset type</span>
+    </button>
+  </app-page-header>
+
+  <app-data-table
+    [data]="items()"
+    [columns]="columns"
+    [loading]="loading()"
+    loadingText="Loading asset types..."
+    [errorMessage]="errorMessage()"
+    emptyIcon="category"
+    emptyTitle="No asset types yet"
+    emptyDescription="Define an asset type (such as HVAC unit or cold-storage sensor) and attach data points to it."
+    [clickableRows]="true"
+    [sortActive]="sortActive()"
+    [sortDirection]="sortDirection()"
+    [totalElements]="totalElements()"
+    [pageIndex]="page()"
+    [pageSize]="size()"
+    [rowActions]="actions"
+    [rowLabel]="rowLabel"
+    (retry)="load()"
+    (sortChange)="onSortChange($event)"
+    (pageChange)="onPageChange($event)"
+    (rowClick)="openDetail($event)"
+    (actionClick)="onAction($event)"
+  >
+    <button empty-actions mat-flat-button type="button" (click)="openCreate()">
+      Add asset type
+    </button>
+  </app-data-table>
+</div>

@@ -1,0 +1,33 @@
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  border: 1px solid var(--app-status-neutral-border);
+  background-color: var(--app-status-neutral-bg);
+  color: var(--app-status-neutral-fg);
+  white-space: nowrap;
+}
+
+.status-chip__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.status-chip[data-tone='active'] {
+  border-color: var(--app-status-active-border);
+  background-color: var(--app-status-active-bg);
+  color: var(--app-status-active-fg);
+}
+
+.status-chip[data-tone='suspended'] {
+  border-color: var(--app-status-suspended-border);
+  background-color: var(--app-status-suspended-bg);
+  color: var(--app-status-suspended-fg);
+}

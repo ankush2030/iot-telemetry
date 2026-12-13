@@ -1,0 +1,84 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Edit asset type' : 'Add asset type' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-dialog-content class="app-form-stack dialog-body">
+    @if (errorMessage(); as error) {
+      <app-error-banner [message]="error" />
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Key</mat-label>
+      <input
+        matInput
+        formControlName="key"
+        class="mono"
+        placeholder="smart_thermostat"
+      />
+      @if (isEdit) {
+        <mat-icon
+          matSuffix
+          matTooltip="Key is immutable after creation"
+          aria-label="Key is immutable"
+        >
+          lock
+        </mat-icon>
+      }
+      @if (isEdit) {
+        <mat-hint>Immutable after creation</mat-hint>
+      } @else {
+        <mat-hint>Lowercase letters, digits, underscore (2–50 chars)</mat-hint>
+      }
+      @if (form.controls.key.hasError('required')) {
+        <mat-error>Key is required</mat-error>
+      } @else if (form.controls.key.hasError('pattern')) {
+        <mat-error>Must start with a-z and use only a-z, 0-9, _ (2–50 chars)</mat-error>
+      } @else if (form.controls.key.hasError('server')) {
+        <mat-error>{{ form.controls.key.getError('server') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Name</mat-label>
+      <input
+        matInput
+        formControlName="name"
+        placeholder="Smart Thermostat"
+      />
+      @if (form.controls.name.hasError('required')) {
+        <mat-error>Name is required</mat-error>
+      } @else if (form.controls.name.hasError('maxlength')) {
+        <mat-error>Must be at most 100 characters</mat-error>
+      } @else if (form.controls.name.hasError('server')) {
+        <mat-error>{{ form.controls.name.getError('server') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Description</mat-label>
+      <textarea
+        matInput
+        formControlName="description"
+        rows="3"
+        placeholder="Optional description of this device or equipment type"
+      ></textarea>
+      @if (form.controls.description.hasError('maxlength')) {
+        <mat-error>Must be at most 1000 characters</mat-error>
+      } @else if (form.controls.description.hasError('server')) {
+        <mat-error>{{ form.controls.description.getError('server') }}</mat-error>
+      }
+    </mat-form-field>
+
+    @if (saving()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [disabled]="saving()" (click)="cancel()">
+      Cancel
+    </button>
+    <button mat-flat-button type="submit" [disabled]="saving()">
+      {{ saving() ? 'Saving...' : isEdit ? 'Save changes' : 'Create' }}
+    </button>
+  </mat-dialog-actions>
+</form>

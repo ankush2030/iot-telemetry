@@ -1,0 +1,55 @@
+<mat-toolbar class="navbar">
+  @if (showMenuToggle()) {
+    <button
+      mat-icon-button
+      type="button"
+      (click)="menuToggle.emit()"
+      [attr.aria-label]="menuToggleLabel()"
+    >
+      <mat-icon>{{ menuToggleIcon() }}</mat-icon>
+    </button>
+  }
+
+  <app-brand [scopeLabel]="scopeLabel()" />
+
+  <span class="navbar__spacer"></span>
+
+  <app-theme-toggle />
+
+  @if (showUserMenu() && user(); as currentUser) {
+    <button
+      mat-button
+      type="button"
+      class="user-trigger"
+      [matMenuTriggerFor]="userMenu"
+      aria-label="Account menu"
+    >
+      <span class="user-avatar" aria-hidden="true">{{ userInitials() }}</span>
+      <span class="user-name">{{ currentUser.fullName }}</span>
+      <mat-icon class="user-chevron">expand_more</mat-icon>
+    </button>
+
+    <mat-menu #userMenu="matMenu" xPosition="before">
+      <div class="user-menu-header">
+        <div class="user-menu-header__name">{{ currentUser.fullName }}</div>
+        <div class="user-menu-header__email">{{ currentUser.email }}</div>
+        <div class="user-menu-header__meta">
+          @if (currentUser.userType === 'PLATFORM') {
+            Platform Admin
+          } @else {
+            Organization #{{ currentUser.orgId }}
+          }
+        </div>
+      </div>
+      <mat-divider />
+      <a mat-menu-item routerLink="/change-password">
+        <mat-icon>key</mat-icon>
+        <span>Change password</span>
+      </a>
+      <button mat-menu-item type="button" (click)="signOut()">
+        <mat-icon>logout</mat-icon>
+        <span>Sign out</span>
+      </button>
+    </mat-menu>
+  }
+</mat-toolbar>

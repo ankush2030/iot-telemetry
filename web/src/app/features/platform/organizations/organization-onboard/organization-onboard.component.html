@@ -1,0 +1,343 @@
+<div class="app-page">
+  <div class="app-breadcrumb">
+    <a mat-button routerLink="/platform/organizations" class="app-btn-back">
+      <mat-icon>arrow_back</mat-icon>
+      <span>Organizations</span>
+    </a>
+  </div>
+
+  <app-page-header
+    title="Onboard organization"
+    description="Provision a new tenant workspace, entitlements, and initial administrator."
+  />
+
+  @if (createdResult(); as result) {
+    <section class="app-card app-card-padded success-card">
+      <div class="success-card__header">
+        <div class="success-card__badge">
+          <mat-icon>check_circle</mat-icon>
+        </div>
+        <div>
+          <h2 class="app-h2">Organization created</h2>
+          <p class="app-text-muted">
+            Share these temporary credentials securely. They are shown only once.
+          </p>
+        </div>
+      </div>
+
+      <div class="app-card-sub cred-grid">
+        <div class="cred-row">
+          <span class="app-text-caption">Organization</span>
+          <span class="cred-value">
+            {{ result.organization.name }}
+            <app-key-chip [value]="result.organization.key" />
+          </span>
+        </div>
+        <div class="cred-row">
+          <span class="app-text-caption">Admin email</span>
+          <span class="cred-value mono">{{ result.admin.email }}</span>
+        </div>
+        <div class="cred-row">
+          <span class="app-text-caption">Temporary password</span>
+          <span class="cred-value mono">{{ createdTempPassword() }}</span>
+        </div>
+      </div>
+
+      <div class="app-form-actions">
+        <button mat-stroked-button type="button" (click)="copyCredentials()">
+          <mat-icon>content_copy</mat-icon>
+          <span>Copy credentials</span>
+        </button>
+        <button
+          mat-flat-button
+          type="button"
+          (click)="goToDetail(result.organization.id)"
+        >
+          <span>Open organization</span>
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+      </div>
+    </section>
+  } @else {
+    @if (errorMessage(); as error) {
+      <div class="app-section-gap">
+        <app-error-banner [message]="error" />
+      </div>
+    }
+
+    <div class="app-card stepper-card">
+      <mat-stepper
+        #stepper
+        linear
+        [orientation]="isHorizontal() ? 'horizontal' : 'vertical'"
+      >
+        <mat-step [stepControl]="orgForm" label="Organization">
+          <form class="step-form" [formGroup]="orgForm">
+            <div class="app-form-grid-2">
+              <mat-form-field appearance="outline">
+                <mat-label>Organization name</mat-label>
+                <input
+                  matInput
+                  formControlName="name"
+                  placeholder="Acme Logistics"
+                  (input)="onNameInput()"
+                />
+                @if (orgForm.controls.name.hasError('required')) {
+                  <mat-error>Name is required</mat-error>
+                } @else if (orgForm.controls.name.hasError('maxlength')) {
+                  <mat-error>Must be at most 100 characters</mat-error>
+                } @else if (orgForm.controls.name.hasError('server')) {
+                  <mat-error>{{ orgForm.controls.name.getError('server') }}</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Organization key</mat-label>
+                <input
+                  matInput
+                  formControlName="key"
+                  class="mono"
+                  placeholder="acme_logistics"
+                  (input)="keyManuallyEdited.set(true)"
+                />
+                <mat-hint>Cannot be changed later (a-z, 0-9, _, 2–50 chars)</mat-hint>
+                @if (orgForm.controls.key.hasError('required')) {
+                  <mat-error>Key is required</mat-error>
+                } @else if (orgForm.controls.key.hasError('pattern')) {
+                  <mat-error>Must start with a-z and use only a-z, 0-9, _ (2–50 chars)</mat-error>
+                } @else if (orgForm.controls.key.hasError('server')) {
+                  <mat-error>{{ orgForm.controls.key.getError('server') }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+            <div class="app-form-actions">
+              <button mat-flat-button matStepperNext type="button">Next</button>
+            </div>
+          </form>
+        </mat-step>
+
+        <mat-step [stepControl]="planForm" label="Plan & limits">
+          <form class="step-form" [formGroup]="planForm">
+            <app-feature-entitlements-picker [(selected)]="selectedFeatures" />
+
+            <div class="app-form-grid-2">
+              <mat-form-field appearance="outline">
+                <mat-label>Device limit</mat-label>
+                <input
+                  matInput
+                  type="number"
+                  min="0"
+                  step="1"
+                  formControlName="deviceLimit"
+                />
+                @if (planForm.controls.deviceLimit.hasError('required')) {
+                  <mat-error>Device limit is required</mat-error>
+                } @else if (planForm.controls.deviceLimit.hasError('min')) {
+                  <mat-error>Must be 0 or greater</mat-error>
+                } @else if (planForm.controls.deviceLimit.hasError('server')) {
+                  <mat-error>{{ planForm.controls.deviceLimit.getError('server') }}</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Alert-rule limit</mat-label>
+                <input
+                  matInput
+                  type="number"
+                  min="0"
+                  step="1"
+                  formControlName="alertRuleLimit"
+                />
+                @if (planForm.controls.alertRuleLimit.hasError('required')) {
+                  <mat-error>Alert-rule limit is required</mat-error>
+                } @else if (planForm.controls.alertRuleLimit.hasError('min')) {
+                  <mat-error>Must be 0 or greater</mat-error>
+                } @else if (planForm.controls.alertRuleLimit.hasError('server')) {
+                  <mat-error>{{ planForm.controls.alertRuleLimit.getError('server') }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+            <div class="app-form-actions">
+              <button mat-button matStepperPrevious type="button">Back</button>
+              <button mat-flat-button matStepperNext type="button">Next</button>
+            </div>
+          </form>
+        </mat-step>
+
+        <mat-step [stepControl]="adminForm" label="First admin">
+          <form class="step-form" [formGroup]="adminForm">
+            <div class="app-form-grid-2">
+              <mat-form-field appearance="outline">
+                <mat-label>Full name</mat-label>
+                <input
+                  matInput
+                  formControlName="fullName"
+                  placeholder="Jane Doe"
+                />
+                @if (adminForm.controls.fullName.hasError('required')) {
+                  <mat-error>Full name is required</mat-error>
+                } @else if (adminForm.controls.fullName.hasError('maxlength')) {
+                  <mat-error>Must be at most 100 characters</mat-error>
+                } @else if (adminForm.controls.fullName.hasError('server')) {
+                  <mat-error>{{ adminForm.controls.fullName.getError('server') }}</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Email</mat-label>
+                <input
+                  matInput
+                  type="email"
+                  formControlName="email"
+                  placeholder="jane@acme.com"
+                />
+                @if (adminForm.controls.email.hasError('required')) {
+                  <mat-error>Email is required</mat-error>
+                } @else if (adminForm.controls.email.hasError('email')) {
+                  <mat-error>Enter a valid email address</mat-error>
+                } @else if (adminForm.controls.email.hasError('maxlength')) {
+                  <mat-error>Must be at most 255 characters</mat-error>
+                } @else if (adminForm.controls.email.hasError('server')) {
+                  <mat-error>{{ adminForm.controls.email.getError('server') }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+            <div class="password-row">
+              <mat-form-field appearance="outline" class="password-field">
+                <mat-label>Temporary password</mat-label>
+                <input
+                  matInput
+                  [type]="hidePassword() ? 'password' : 'text'"
+                  formControlName="temporaryPassword"
+                  class="mono"
+                />
+                <button
+                  mat-icon-button
+                  matSuffix
+                  type="button"
+                  (click)="hidePassword.set(!hidePassword())"
+                  [attr.aria-label]="hidePassword() ? 'Show password' : 'Hide password'"
+                >
+                  <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+                </button>
+                <mat-hint>8–72 characters; user must change on first login</mat-hint>
+                @if (adminForm.controls.temporaryPassword.hasError('required')) {
+                  <mat-error>Temporary password is required</mat-error>
+                } @else if (adminForm.controls.temporaryPassword.hasError('minlength')) {
+                  <mat-error>Must be at least 8 characters</mat-error>
+                } @else if (adminForm.controls.temporaryPassword.hasError('maxlength')) {
+                  <mat-error>Must be at most 72 characters</mat-error>
+                } @else if (adminForm.controls.temporaryPassword.hasError('server')) {
+                  <mat-error>{{ adminForm.controls.temporaryPassword.getError('server') }}</mat-error>
+                }
+              </mat-form-field>
+
+              <div class="password-tools">
+                <button mat-stroked-button type="button" (click)="regeneratePassword()">
+                  <mat-icon>refresh</mat-icon>
+                  <span>Generate</span>
+                </button>
+                <button
+                  mat-stroked-button
+                  type="button"
+                  [disabled]="!adminForm.controls.temporaryPassword.value"
+                  (click)="copyTempPassword()"
+                >
+                  <mat-icon>content_copy</mat-icon>
+                  <span>Copy</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="app-form-actions">
+              <button mat-button matStepperPrevious type="button">Back</button>
+              <button mat-flat-button matStepperNext type="button">Next</button>
+            </div>
+          </form>
+        </mat-step>
+
+        <mat-step label="Review">
+          <div class="step-form">
+            <div class="app-form-grid-3">
+              <div class="app-card-sub review-section">
+                <h3 class="app-h3">Organization</h3>
+                <div class="review-item">
+                  <span class="app-text-caption">Name</span>
+                  <span>{{ orgForm.controls.name.value }}</span>
+                </div>
+                <div class="review-item">
+                  <span class="app-text-caption">Key</span>
+                  <app-key-chip [value]="orgForm.controls.key.value" />
+                </div>
+              </div>
+
+              <div class="app-card-sub review-section">
+                <h3 class="app-h3">Plan &amp; limits</h3>
+                <div class="review-item">
+                  <span class="app-text-caption">Entitlements</span>
+                  <span>
+                    {{
+                      selectedFeatures().length > 0
+                        ? selectedFeatures().join(', ')
+                        : 'Core only'
+                    }}
+                  </span>
+                </div>
+                <div class="review-item">
+                  <span class="app-text-caption">Device limit</span>
+                  <span class="tabular-nums">{{ planForm.controls.deviceLimit.value }}</span>
+                </div>
+                <div class="review-item">
+                  <span class="app-text-caption">Alert-rule limit</span>
+                  <span class="tabular-nums">{{ planForm.controls.alertRuleLimit.value }}</span>
+                </div>
+              </div>
+
+              <div class="app-card-sub review-section">
+                <h3 class="app-h3">First administrator</h3>
+                <div class="review-item">
+                  <span class="app-text-caption">Full name</span>
+                  <span>{{ adminForm.controls.fullName.value }}</span>
+                </div>
+                <div class="review-item">
+                  <span class="app-text-caption">Email</span>
+                  <span class="mono">{{ adminForm.controls.email.value }}</span>
+                </div>
+                <div class="review-item">
+                  <span class="app-text-caption">Password reset</span>
+                  <span>Required on first sign-in</span>
+                </div>
+              </div>
+            </div>
+
+            @if (submitting()) {
+              <mat-progress-bar mode="indeterminate" />
+            }
+
+            <div class="app-form-actions">
+              <button
+                mat-button
+                matStepperPrevious
+                type="button"
+                [disabled]="submitting()"
+              >
+                Back
+              </button>
+              <button
+                mat-flat-button
+                type="button"
+                [disabled]="submitting()"
+                (click)="submit()"
+              >
+                {{ submitting() ? 'Creating...' : 'Create organization' }}
+              </button>
+            </div>
+          </div>
+        </mat-step>
+      </mat-stepper>
+    </div>
+  }
+</div>

@@ -1,0 +1,21 @@
+<button
+  mat-icon-button
+  type="button"
+  [matMenuTriggerFor]="themeMenu"
+  [matTooltip]="'Theme: ' + modeLabel()"
+  aria-label="Change color theme"
+>
+  <mat-icon>{{ activeIcon() }}</mat-icon>
+</button>
+
+<mat-menu #themeMenu="matMenu" xPosition="before">
+  @for (option of options; track option.value) {
+    <button mat-menu-item type="button" (click)="selectMode(option.value)">
+      <mat-icon>{{ option.icon }}</mat-icon>
+      <span>{{ option.label }}</span>
+      @if (themeService.mode() === option.value) {
+        <mat-icon class="check-icon">check</mat-icon>
+      }
+    </button>
+  }
+</mat-menu>

@@ -1,0 +1,44 @@
+<div class="shell">
+  <app-navbar
+    [scopeLabel]="scopeLabel()"
+    [showMenuToggle]="true"
+    [menuToggleIcon]="isDesktop() && collapsed() ? 'menu_open' : 'menu'"
+    [menuToggleLabel]="isDesktop() ? 'Collapse sidebar' : 'Open navigation menu'"
+    (menuToggle)="toggleNavigation()"
+  />
+
+  <mat-sidenav-container class="shell__container">
+    <mat-sidenav
+      class="shell__sidenav"
+      [class.is-collapsed]="isDesktop() && collapsed()"
+      [mode]="isDesktop() ? 'side' : 'over'"
+      [opened]="isDesktop() ? true : mobileOpened()"
+      (closedStart)="mobileOpened.set(false)"
+    >
+      <nav class="nav-list" [attr.aria-label]="scopeLabel() + ' navigation'">
+        @for (item of visibleNavItems(); track item.route) {
+          <a
+            class="nav-item"
+            [routerLink]="item.route"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+            [matTooltip]="isDesktop() && collapsed() ? item.label : ''"
+            matTooltipPosition="right"
+            (click)="onNavClick()"
+          >
+            <mat-icon class="nav-item__icon" aria-hidden="true">{{ item.icon }}</mat-icon>
+            @if (!isDesktop() || !collapsed()) {
+              <span class="nav-item__label">{{ item.label }}</span>
+            }
+          </a>
+        }
+      </nav>
+    </mat-sidenav>
+
+    <mat-sidenav-content class="shell__content">
+      <div class="shell__page-wrap">
+        <router-outlet />
+      </div>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</div>

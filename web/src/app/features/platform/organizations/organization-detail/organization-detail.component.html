@@ -1,0 +1,146 @@
+<div class="app-page">
+  <div class="app-breadcrumb">
+    <a mat-button routerLink="/platform/organizations" class="app-btn-back">
+      <mat-icon>arrow_back</mat-icon>
+      <span>Organizations</span>
+    </a>
+  </div>
+
+  @if (loadError(); as error) {
+    <div class="app-section-gap">
+      <app-error-banner [message]="error" [retryable]="true" (retry)="load()" />
+    </div>
+  }
+
+  @if (loading() && !organization()) {
+    <div class="app-card">
+      <mat-progress-bar mode="indeterminate" />
+      <div class="loading-placeholder">Loading organization...</div>
+    </div>
+  } @else if (organization(); as org) {
+    <header class="detail-header app-card">
+      <div class="detail-header__main">
+        <div class="detail-header__title-row">
+          <h1 class="app-h2">{{ org.name }}</h1>
+          <app-key-chip [value]="org.key" />
+          <app-status-chip [status]="org.status" />
+        </div>
+        <div class="app-text-caption detail-header__meta">
+          <span class="tabular-nums">{{ org.userCount }} users</span>
+          <span aria-hidden="true">·</span>
+          <span [matTooltip]="(org.createdAt | date: 'medium') ?? ''">
+            Created {{ org.createdAt | relativeTime }}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span [matTooltip]="(org.updatedAt | date: 'medium') ?? ''">
+            Updated {{ org.updatedAt | relativeTime }}
+          </span>
+        </div>
+      </div>
+
+      <div class="detail-header__actions">
+        <button
+          mat-stroked-button
+          type="button"
+          [class.app-btn-danger]="org.status === 'ACTIVE'"
+          [disabled]="updatingStatus()"
+          (click)="toggleStatus(org)"
+        >
+          <mat-icon>{{ org.status === 'ACTIVE' ? 'pause_circle' : 'play_circle' }}</mat-icon>
+          <span>{{ org.status === 'ACTIVE' ? 'Suspend' : 'Activate' }}</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="app-card app-card-padded">
+      <div class="settings-card__header">
+        <h2 class="app-h3">Organization settings</h2>
+        <p class="app-text-muted">
+          Update display name, capacity limits, and enabled feature modules.
+        </p>
+      </div>
+
+      @if (saveError(); as err) {
+        <div class="app-section-gap">
+          <app-error-banner [message]="err" />
+        </div>
+      }
+
+      <form class="app-form-stack" [formGroup]="form" (ngSubmit)="save()">
+        <mat-form-field appearance="outline">
+          <mat-label>Organization name</mat-label>
+          <input matInput formControlName="name" />
+          @if (form.controls.name.hasError('required')) {
+            <mat-error>Name is required</mat-error>
+          } @else if (form.controls.name.hasError('maxlength')) {
+            <mat-error>Must be at most 100 characters</mat-error>
+          } @else if (form.controls.name.hasError('server')) {
+            <mat-error>{{ form.controls.name.getError('server') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="app-form-grid-2">
+          <mat-form-field appearance="outline">
+            <mat-label>Device limit</mat-label>
+            <input
+              matInput
+              type="number"
+              min="0"
+              step="1"
+              formControlName="deviceLimit"
+            />
+            @if (form.controls.deviceLimit.hasError('required')) {
+              <mat-error>Device limit is required</mat-error>
+            } @else if (form.controls.deviceLimit.hasError('min')) {
+              <mat-error>Must be 0 or greater</mat-error>
+            } @else if (form.controls.deviceLimit.hasError('server')) {
+              <mat-error>{{ form.controls.deviceLimit.getError('server') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Alert-rule limit</mat-label>
+            <input
+              matInput
+              type="number"
+              min="0"
+              step="1"
+              formControlName="alertRuleLimit"
+            />
+            @if (form.controls.alertRuleLimit.hasError('required')) {
+              <mat-error>Alert-rule limit is required</mat-error>
+            } @else if (form.controls.alertRuleLimit.hasError('min')) {
+              <mat-error>Must be 0 or greater</mat-error>
+            } @else if (form.controls.alertRuleLimit.hasError('server')) {
+              <mat-error>{{ form.controls.alertRuleLimit.getError('server') }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <app-feature-entitlements-picker [(selected)]="selectedFeatures" />
+
+        @if (saving()) {
+          <mat-progress-bar mode="indeterminate" />
+        }
+
+        <div class="app-form-actions app-form-actions--bordered">
+          <button
+            mat-button
+            type="button"
+            [disabled]="!isDirty() || saving()"
+            (click)="discard()"
+          >
+            Discard
+          </button>
+          <button
+            mat-flat-button
+            type="submit"
+            [disabled]="!isDirty() || saving()"
+          >
+            {{ saving() ? 'Saving...' : 'Save changes' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+</div>
