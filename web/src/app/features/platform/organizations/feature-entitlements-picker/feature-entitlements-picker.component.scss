@@ -1,0 +1,30 @@
+.entitlements-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.entitlements-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.feature-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+}
+
+.feature-tile__title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mat-sys-on-surface);
+}
+
+.feature-tile__desc {
+  padding-left: 34px;
+}

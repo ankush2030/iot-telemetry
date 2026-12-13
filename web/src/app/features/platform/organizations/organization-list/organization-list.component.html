@@ -1,0 +1,36 @@
+<div class="app-page">
+  <app-page-header
+    title="Organizations"
+    description="Tenant workspaces, feature entitlements, and capacity limits."
+  >
+    <a mat-flat-button routerLink="/platform/organizations/onboard">
+      <mat-icon>add</mat-icon>
+      <span>Onboard organization</span>
+    </a>
+  </app-page-header>
+
+  <app-data-table
+    [data]="items()"
+    [columns]="columns"
+    [loading]="loading()"
+    loadingText="Loading organizations..."
+    [errorMessage]="errorMessage()"
+    emptyIcon="corporate_fare"
+    emptyTitle="No organizations yet"
+    emptyDescription="Onboard your first tenant organization and provision its initial administrator."
+    [clickableRows]="true"
+    [sortActive]="sortActive()"
+    [sortDirection]="sortDirection()"
+    [totalElements]="totalElements()"
+    [pageIndex]="page()"
+    [pageSize]="size()"
+    (retry)="load()"
+    (sortChange)="onSortChange($event)"
+    (pageChange)="onPageChange($event)"
+    (rowClick)="openDetail($event)"
+  >
+    <a empty-actions mat-flat-button routerLink="/platform/organizations/onboard">
+      Onboard organization
+    </a>
+  </app-data-table>
+</div>

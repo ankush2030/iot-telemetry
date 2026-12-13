@@ -1,0 +1,176 @@
+@if (errorMessage(); as error) {
+  <div class="app-section-gap">
+    <app-error-banner [message]="error" [retryable]="true" (retry)="retry.emit()" />
+  </div>
+}
+
+@if (loading() && data().length === 0) {
+  <div class="app-table-card">
+    <mat-progress-bar mode="indeterminate" />
+    <div class="table-loading">{{ loadingText() }}</div>
+  </div>
+} @else if (!loading() && !errorMessage() && data().length === 0) {
+  <app-empty-state
+    [icon]="emptyIcon()"
+    [title]="emptyTitle()"
+    [description]="emptyDescription()"
+  >
+    <ng-content select="[empty-actions]" />
+  </app-empty-state>
+} @else if (data().length > 0) {
+  <div class="app-table-card">
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+    <div class="app-table-scroll">
+      <table
+        mat-table
+        [dataSource]="data()"
+        matSort
+        [matSortActive]="sortActive()"
+        [matSortDirection]="sortDirection()"
+        matSortDisableClear
+        (matSortChange)="sortChange.emit($event)"
+        class="app-table"
+      >
+        @for (col of columns(); track col.key) {
+          <ng-container [matColumnDef]="col.key">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              [mat-sort-header]="col.sortKey ?? col.key"
+              [disabled]="!col.sortable"
+              [class.col-num]="col.align === 'right'"
+            >
+              {{ col.header }}
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let row"
+              [class.col-num]="col.align === 'right'"
+            >
+              @switch (col.cellType ?? 'text') {
+                @case ('key') {
+                  <app-key-chip [value]="stringValue(col, row)" />
+                }
+                @case ('status') {
+                  <app-status-chip [status]="stringValue(col, row)" />
+                }
+                @case ('type-badge') {
+                  <span class="app-type-badge" [attr.data-type]="stringValue(col, row)">
+                    {{ stringValue(col, row) }}
+                  </span>
+                }
+                @case ('relative-time') {
+                  <span
+                    class="cell-time"
+                    [matTooltip]="(stringValue(col, row) | date: 'medium') ?? ''"
+                  >
+                    {{ stringValue(col, row) | relativeTime }}
+                  </span>
+                }
+                @case ('truncated') {
+                  @if (stringValue(col, row); as text) {
+                    <span class="cell-truncated" [matTooltip]="text">{{ text }}</span>
+                  } @else {
+                    <span class="app-text-muted">{{ col.emptyText ?? '—' }}</span>
+                  }
+                }
+                @case ('chips') {
+                  @if (chipValues(col, row).length > 0) {
+                    <div class="cell-chips">
+                      @for (chip of visibleChips(col, row); track chip) {
+                        <code class="app-chip-tag">{{ chip }}</code>
+                      }
+                      @if (overflowCount(col, row) > 0) {
+                        <span
+                          class="app-chip-tag chip-overflow"
+                          [matTooltip]="overflowChipsText(col, row)"
+                        >
+                          +{{ overflowCount(col, row) }}
+                        </span>
+                      }
+                    </div>
+                  } @else {
+                    <span class="app-text-muted">{{ col.emptyText ?? '—' }}</span>
+                  }
+                }
+                @case ('number') {
+                  <span class="tabular-nums">
+                    {{ stringValue(col, row) || (col.emptyText ?? '—') }}
+                  </span>
+                }
+                @default {
+                  <span
+                    [class.cell-bold]="col.bold"
+                    [class.mono]="col.mono"
+                    [class.cell-nowrap]="col.bold || col.mono"
+                  >
+                    {{ stringValue(col, row) || (col.emptyText ?? '—') }}
+                  </span>
+                }
+              }
+            </td>
+          </ng-container>
+        }
+
+        @if (hasActions()) {
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="col-actions"></th>
+            <td
+              mat-cell
+              *matCellDef="let row"
+              class="col-actions"
+              (click)="$event.stopPropagation()"
+            >
+              <button
+                mat-icon-button
+                type="button"
+                [matMenuTriggerFor]="rowMenu"
+                [attr.aria-label]="actionsAriaLabel(row)"
+              >
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #rowMenu="matMenu" xPosition="before">
+                @for (action of visibleActionsFor(row); track action.id) {
+                  <button
+                    mat-menu-item
+                    type="button"
+                    [disabled]="action.disabled ? action.disabled(row) : false"
+                    (click)="onActionClick(action.id, row)"
+                  >
+                    <mat-icon [class.app-btn-danger]="action.destructive">
+                      {{ action.icon }}
+                    </mat-icon>
+                    <span [class.app-btn-danger]="action.destructive">
+                      {{ action.label }}
+                    </span>
+                  </button>
+                }
+              </mat-menu>
+            </td>
+          </ng-container>
+        }
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumnKeys(); sticky: true"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayedColumnKeys()"
+          [class.clickable-row]="clickableRows()"
+          (click)="onRowClick(row)"
+        ></tr>
+      </table>
+    </div>
+
+    @if (paginated()) {
+      <mat-paginator
+        [length]="totalElements()"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="pageSizeOptions()"
+        showFirstLastButtons
+        (page)="pageChange.emit($event)"
+      />
+    }
+  </div>
+}

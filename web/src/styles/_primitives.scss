@@ -1,0 +1,335 @@
+/* ==========================================================================
+   Global UI Primitives (Headings, Texts, Cards, Accordions, Forms, Buttons)
+   ========================================================================== */
+
+/* Headings */
+.app-h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--mat-sys-on-surface);
+}
+
+.app-h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--mat-sys-on-surface);
+}
+
+.app-h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--mat-sys-on-surface);
+}
+
+/* Texts */
+.app-text-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--mat-sys-on-surface);
+}
+
+.app-text-muted {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.app-text-caption {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.app-text-error {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--mat-sys-error);
+}
+
+code,
+.mono,
+.app-text-mono {
+  font-family: var(--app-font-mono);
+  font-feature-settings: 'liga' 0;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Page & Cards */
+.app-page {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+@media (max-width: 599.98px) {
+  .app-page {
+    padding: 16px;
+  }
+}
+
+.app-card,
+.app-surface-card {
+  background-color: var(--mat-sys-surface-container-lowest);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+}
+
+.app-card-padded {
+  padding: 24px;
+}
+
+@media (max-width: 599.98px) {
+  .app-card-padded {
+    padding: 16px;
+  }
+}
+
+.app-card-sub {
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background-color: var(--mat-sys-surface-container-low);
+}
+
+.app-breadcrumb {
+  margin-bottom: 12px;
+}
+
+.app-section-gap {
+  margin-bottom: 16px;
+}
+
+/* Accordion */
+.app-accordion .mat-expansion-panel {
+  background-color: var(--mat-sys-surface-container-lowest);
+  color: var(--mat-sys-on-surface);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  margin-bottom: 8px;
+}
+
+.app-accordion .mat-expansion-panel:not(.mat-expanded)::after {
+  display: none;
+}
+
+.app-accordion .mat-expansion-panel-header {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.app-accordion .mat-expansion-panel-header-description {
+  font-size: 12px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+/* Input Fields & Form Layouts */
+.app-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.app-form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.app-form-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 959.98px) {
+  .app-form-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .app-form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.app-field-full {
+  width: 100%;
+}
+
+.app-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+}
+
+.app-form-actions--bordered {
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+
+.mat-mdc-form-field {
+  width: 100%;
+}
+
+/* Buttons */
+.app-btn-submit {
+  height: 42px;
+  margin-top: 4px;
+}
+
+.app-btn-back {
+  margin-left: -8px;
+  color: var(--mat-sys-on-surface-variant) !important;
+}
+
+.app-btn-danger {
+  color: var(--mat-sys-error) !important;
+}
+
+.app-btn-danger-filled {
+  --mat-button-filled-container-color: var(--mat-sys-error);
+  --mat-button-filled-label-text-color: var(--mat-sys-on-error);
+}
+
+/* Chips & Type Badges */
+.app-chip-tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  background-color: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface);
+  font-family: var(--app-font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.app-type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-family: var(--app-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  background-color: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.app-type-badge[data-type='NUMBER'] {
+  background-color: var(--app-type-number-bg);
+  color: var(--app-type-number-fg);
+}
+
+.app-type-badge[data-type='BOOLEAN'] {
+  background-color: var(--app-type-boolean-bg);
+  color: var(--app-type-boolean-fg);
+}
+
+.app-type-badge[data-type='STRING'] {
+  background-color: var(--app-type-string-bg);
+  color: var(--app-type-string-fg);
+}
+
+.app-type-badge[data-type='ENUM'] {
+  background-color: var(--app-type-enum-bg);
+  color: var(--app-type-enum-fg);
+}
+
+/* Tables */
+.app-table-card {
+  background-color: var(--mat-sys-surface-container-lowest);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.app-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.app-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.app-table .mat-mdc-header-row {
+  height: 40px;
+  background-color: var(--mat-sys-surface-container-low);
+}
+
+.app-table .mat-mdc-header-cell {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mat-sys-on-surface-variant);
+  border-bottom-color: var(--mat-sys-outline-variant);
+  white-space: nowrap;
+}
+
+.app-table .mat-mdc-row {
+  height: 46px;
+}
+
+.app-table .mat-mdc-row:hover {
+  background-color: var(--mat-sys-surface-container);
+}
+
+.app-table .mat-mdc-cell {
+  border-bottom-color: var(--mat-sys-outline-variant);
+  font-size: 13px;
+}
+
+.app-table .col-actions {
+  width: 48px;
+  text-align: right;
+  padding-right: 8px !important;
+}
+
+.app-table .col-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Responsive Dialogs */
+.app-dialog-panel {
+  max-width: 560px !important;
+  width: calc(100vw - 32px) !important;
+}
+
+@media (max-width: 599.98px) {
+  .app-dialog-panel {
+    max-width: 100vw !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+  }
+
+  .app-dialog-panel .mat-mdc-dialog-surface {
+    border-radius: 0 !important;
+  }
+}

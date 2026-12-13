@@ -1,0 +1,108 @@
+@use '@angular/material' as mat;
+@use './styles/primitives';
+
+html {
+  color-scheme: light dark;
+  height: 100%;
+
+  @include mat.theme((
+    color: (
+      primary: mat.$azure-palette,
+      tertiary: mat.$cyan-palette,
+      theme-type: color-scheme,
+    ),
+    typography: 'Inter',
+    density: 0,
+  ));
+
+  @include mat.theme-overrides((
+    primary: light-dark(#1d4ed8, #60a5fa),
+    on-primary: light-dark(#ffffff, #071b38),
+    primary-container: light-dark(#dbeafe, #17345e),
+    on-primary-container: light-dark(#1e3a8a, #d8e8ff),
+    secondary: light-dark(#475569, #94a3b8),
+    on-secondary: light-dark(#ffffff, #0f172a),
+    secondary-container: light-dark(#e0ecff, #172b4d),
+    on-secondary-container: light-dark(#1e3a8a, #dbeafe),
+    tertiary: light-dark(#0284c7, #38bdf8),
+    on-tertiary: light-dark(#ffffff, #06283d),
+    surface: light-dark(#f6f8fb, #0b1120),
+    background: light-dark(#f6f8fb, #0b1120),
+    surface-container-lowest: light-dark(#ffffff, #111827),
+    surface-container-low: light-dark(#eef2f7, #0f172a),
+    surface-container: light-dark(#e6ecf4, #172033),
+    surface-container-high: light-dark(#dce4ef, #1e293b),
+    surface-container-highest: light-dark(#d1dbe9, #273549),
+    on-surface: light-dark(#0f172a, #e2e8f0),
+    on-background: light-dark(#0f172a, #e2e8f0),
+    on-surface-variant: light-dark(#475569, #94a3b8),
+    outline: light-dark(#94a3b8, #475569),
+    outline-variant: light-dark(#cbd5e1, #263348),
+    error: light-dark(#dc2626, #f87171),
+    on-error: light-dark(#ffffff, #450a0a),
+    error-container: light-dark(#fee2e2, #3b161b),
+    on-error-container: light-dark(#991b1b, #fecaca),
+  ));
+
+  --app-font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --app-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --app-status-active-bg: light-dark(#e7f6ec, #102b1e);
+  --app-status-active-fg: light-dark(#146c36, #6ee7a0);
+  --app-status-active-border: light-dark(#b7e4c7, #1f5138);
+
+  --app-status-suspended-bg: light-dark(#fee2e2, #36171d);
+  --app-status-suspended-fg: light-dark(#b91c1c, #fca5a5);
+  --app-status-suspended-border: light-dark(#fecaca, #642630);
+
+  --app-status-neutral-bg: var(--mat-sys-surface-container-high);
+  --app-status-neutral-fg: var(--mat-sys-on-surface-variant);
+  --app-status-neutral-border: var(--mat-sys-outline-variant);
+
+  --app-type-number-bg: light-dark(#e0f2fe, #0f2942);
+  --app-type-number-fg: light-dark(#0369a1, #7dd3fc);
+  --app-type-boolean-bg: light-dark(#dcfce7, #112e22);
+  --app-type-boolean-fg: light-dark(#15803d, #86efac);
+  --app-type-string-bg: light-dark(#fef3c7, #33250f);
+  --app-type-string-fg: light-dark(#b45309, #fcd34d);
+  --app-type-enum-bg: light-dark(#ede9fe, #271b45);
+  --app-type-enum-fg: light-dark(#6d28d9, #c4b5fd);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  height: 100%;
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font-family: var(--app-font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: 2px;
+}

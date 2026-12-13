@@ -1,0 +1,80 @@
+<div class="app-page">
+  <div class="app-breadcrumb">
+    <a mat-button routerLink="/platform/asset-types" class="app-btn-back">
+      <mat-icon>arrow_back</mat-icon>
+      <span>Asset types</span>
+    </a>
+  </div>
+
+  @if (errorMessage(); as error) {
+    <div class="app-section-gap">
+      <app-error-banner [message]="error" [retryable]="true" (retry)="load()" />
+    </div>
+  }
+
+  @if (loading() && !assetType()) {
+    <div class="app-card">
+      <mat-progress-bar mode="indeterminate" />
+      <div class="loading-placeholder">Loading asset type...</div>
+    </div>
+  } @else if (assetType(); as at) {
+    <header class="detail-header app-card">
+      <div class="detail-header__main">
+        <div class="detail-header__title-row">
+          <h1 class="app-h2">{{ at.name }}</h1>
+          <app-key-chip [value]="at.key" />
+        </div>
+        <p class="app-text-muted detail-header__desc">
+          {{ at.description || 'No description provided.' }}
+        </p>
+      </div>
+      <div class="detail-header__actions">
+        <button mat-stroked-button type="button" (click)="editAssetType(at)">
+          <mat-icon>edit</mat-icon>
+          <span>Edit</span>
+        </button>
+        <button
+          mat-stroked-button
+          type="button"
+          class="app-btn-danger"
+          (click)="deleteAssetType(at)"
+        >
+          <mat-icon>delete</mat-icon>
+          <span>Delete</span>
+        </button>
+      </div>
+    </header>
+
+    <section>
+      <div class="section-header">
+        <div>
+          <h2 class="app-h3">Data points</h2>
+          <p class="app-text-muted">
+            Telemetry fields and validation constraints attached to this asset type.
+          </p>
+        </div>
+        <button mat-flat-button type="button" (click)="openAddMapping(at)">
+          <mat-icon>add</mat-icon>
+          <span>Add data point</span>
+        </button>
+      </div>
+
+      <app-data-table
+        [data]="mappings()"
+        [columns]="columns"
+        [loading]="loading() && mappings().length > 0"
+        [paginated]="false"
+        emptyIcon="sensors"
+        emptyTitle="No data points attached"
+        emptyDescription="Add catalog data points to define the telemetry schema for this asset type."
+        [rowActions]="actions"
+        [rowLabel]="rowLabel"
+        (actionClick)="onMappingAction(at, $event)"
+      >
+        <button empty-actions mat-flat-button type="button" (click)="openAddMapping(at)">
+          Add data point
+        </button>
+      </app-data-table>
+    </section>
+  }
+</div>

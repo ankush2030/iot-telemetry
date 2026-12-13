@@ -1,0 +1,84 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background-color: var(--mat-sys-surface);
+}
+
+.shell__container {
+  flex: 1;
+  min-height: 0;
+  background-color: var(--mat-sys-surface);
+}
+
+.shell__sidenav {
+  width: 232px;
+  background-color: var(--mat-sys-surface-container-low);
+  border-right: 1px solid var(--mat-sys-outline-variant);
+  transition: width 150ms ease;
+}
+
+.shell__sidenav.is-collapsed {
+  width: 64px;
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 8px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--mat-sys-on-surface-variant);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.is-collapsed .nav-item {
+  justify-content: center;
+  padding: 0;
+}
+
+.nav-item:hover {
+  background-color: var(--mat-sys-surface-container);
+  color: var(--mat-sys-on-surface);
+}
+
+.nav-item.is-active {
+  background-color: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+.nav-item.is-active .nav-item__icon {
+  color: var(--mat-sys-primary);
+}
+
+.nav-item__icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.nav-item__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell__content {
+  background-color: var(--mat-sys-surface);
+}
+
+.shell__page-wrap {
+  min-height: 100%;
+}

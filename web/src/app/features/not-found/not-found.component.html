@@ -1,0 +1,18 @@
+<div class="not-found-page">
+  <app-navbar [showUserMenu]="isLoggedIn()" />
+
+  <main class="not-found-main">
+    <div class="not-found-card app-card">
+      <div class="not-found-icon" aria-hidden="true">
+        <mat-icon>search_off</mat-icon>
+      </div>
+      <h1 class="app-h2">Page not found</h1>
+      <p class="app-text-muted not-found-desc">
+        The page you requested does not exist or has been moved.
+      </p>
+      <a mat-flat-button [routerLink]="homeRoute()">
+        {{ isLoggedIn() ? 'Back to workspace' : 'Go to sign in' }}
+      </a>
+    </div>
+  </main>
+</div>

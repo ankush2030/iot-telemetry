@@ -1,0 +1,30 @@
+.auth-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--mat-sys-surface-container-low);
+}
+
+.auth-shell__main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 24px 48px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 28px;
+}
+
+@media (max-width: 599.98px) {
+  .auth-shell__main {
+    padding: 16px 16px 32px;
+  }
+
+  .auth-card {
+    padding: 20px;
+  }
+}

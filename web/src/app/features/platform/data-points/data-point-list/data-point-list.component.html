@@ -1,0 +1,37 @@
+<div class="app-page">
+  <app-page-header
+    title="Data points"
+    description="Reusable telemetry field definitions shared across asset types."
+  >
+    <button mat-flat-button type="button" (click)="openCreate()">
+      <mat-icon>add</mat-icon>
+      <span>Add data point</span>
+    </button>
+  </app-page-header>
+
+  <app-data-table
+    [data]="items()"
+    [columns]="columns"
+    [loading]="loading()"
+    loadingText="Loading data points..."
+    [errorMessage]="errorMessage()"
+    emptyIcon="sensors"
+    emptyTitle="No data points yet"
+    emptyDescription="Create your first telemetry field (for example temperature or status) to attach to asset types."
+    [sortActive]="sortActive()"
+    [sortDirection]="sortDirection()"
+    [totalElements]="totalElements()"
+    [pageIndex]="page()"
+    [pageSize]="size()"
+    [rowActions]="actions"
+    [rowLabel]="rowLabel"
+    (retry)="load()"
+    (sortChange)="onSortChange($event)"
+    (pageChange)="onPageChange($event)"
+    (actionClick)="onAction($event)"
+  >
+    <button empty-actions mat-flat-button type="button" (click)="openCreate()">
+      Add data point
+    </button>
+  </app-data-table>
+</div>

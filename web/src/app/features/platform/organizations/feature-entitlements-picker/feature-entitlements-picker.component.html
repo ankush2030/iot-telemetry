@@ -1,0 +1,31 @@
+<div class="entitlements-block">
+  <div class="entitlements-header">
+    <div>
+      <div class="app-h3">Feature entitlements</div>
+      <p class="app-text-caption">
+        Core identity &amp; access management is always enabled.
+      </p>
+    </div>
+    <mat-checkbox
+      [checked]="allSelected()"
+      [indeterminate]="someSelected()"
+      (change)="toggleAll($event.checked)"
+    >
+      Select all
+    </mat-checkbox>
+  </div>
+
+  <div class="app-form-grid-2">
+    @for (feature of featureOptions; track feature.value) {
+      <label class="app-card-sub feature-tile">
+        <mat-checkbox
+          [checked]="selected().includes(feature.value)"
+          (change)="toggleFeature(feature.value, $event.checked)"
+        >
+          <span class="feature-tile__title">{{ feature.label }}</span>
+        </mat-checkbox>
+        <span class="app-text-caption feature-tile__desc">{{ feature.description }}</span>
+      </label>
+    }
+  </div>
+</div>

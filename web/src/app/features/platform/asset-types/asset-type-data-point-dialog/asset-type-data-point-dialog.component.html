@@ -1,0 +1,157 @@
+<h2 mat-dialog-title>
+  {{ isEdit ? 'Edit data point settings' : 'Add data point' }}
+</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-dialog-content class="app-form-stack dialog-body">
+    @if (errorMessage(); as error) {
+      <app-error-banner [message]="error" />
+    }
+
+    @if (isEdit && data.mapping; as mapping) {
+      <div class="app-card-sub locked-dp">
+        <app-key-chip [value]="mapping.dataPointKey" />
+        <span class="locked-dp__name">{{ mapping.dataPointName }}</span>
+        <span class="app-type-badge" [attr.data-type]="mapping.dataType">
+          {{ mapping.dataType }}
+        </span>
+      </div>
+    } @else {
+      <mat-form-field appearance="outline">
+        <mat-label>Data point</mat-label>
+        <input
+          matInput
+          [formControl]="dataPointControl"
+          [matAutocomplete]="dpAuto"
+          placeholder="Search by key or name..."
+        />
+        <mat-autocomplete
+          #dpAuto="matAutocomplete"
+          [displayWith]="displayDataPoint"
+          (optionSelected)="onDataPointSelected()"
+        >
+          @for (dp of filteredDataPoints(); track dp.id) {
+            <mat-option [value]="dp">
+              <div class="dp-option">
+                <span class="mono dp-option__key">{{ dp.key }}</span>
+                <span class="dp-option__name">{{ dp.name }}</span>
+                <span class="app-type-badge" [attr.data-type]="dp.dataType">
+                  {{ dp.dataType }}
+                </span>
+              </div>
+            </mat-option>
+          }
+        </mat-autocomplete>
+        @if (loadingCatalog()) {
+          <mat-hint>Loading data points...</mat-hint>
+        } @else if (availableDataPoints().length === 0) {
+          <mat-hint>All catalog data points are already added to this asset type</mat-hint>
+        }
+        @if (dataPointControl.hasError('required')) {
+          <mat-error>Select a data point</mat-error>
+        } @else if (dataPointControl.hasError('invalidSelection')) {
+          <mat-error>Pick a data point from the dropdown list</mat-error>
+        }
+      </mat-form-field>
+    }
+
+    @if (activeDataType(); as dataType) {
+      @if (dataType === 'NUMBER') {
+        <mat-form-field appearance="outline">
+          <mat-label>Unit</mat-label>
+          <input
+            matInput
+            formControlName="unit"
+            placeholder="°C, kWh, bar..."
+          />
+          <mat-hint>Optional, up to 20 characters</mat-hint>
+          @if (form.controls.unit.hasError('maxlength')) {
+            <mat-error>Must be at most 20 characters</mat-error>
+          } @else if (form.controls.unit.hasError('server')) {
+            <mat-error>{{ form.controls.unit.getError('server') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="app-form-grid-2">
+          <mat-form-field appearance="outline">
+            <mat-label>Min value</mat-label>
+            <input
+              matInput
+              type="number"
+              step="any"
+              formControlName="minValue"
+            />
+            @if (form.controls.minValue.hasError('server')) {
+              <mat-error>{{ form.controls.minValue.getError('server') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Max value</mat-label>
+            <input
+              matInput
+              type="number"
+              step="any"
+              formControlName="maxValue"
+              [errorStateMatcher]="maxMatcher"
+            />
+            @if (form.hasError('minExceedsMax')) {
+              <mat-error>Max must be ≥ min</mat-error>
+            } @else if (form.controls.maxValue.hasError('server')) {
+              <mat-error>{{ form.controls.maxValue.getError('server') }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      } @else if (dataType === 'ENUM') {
+        <div class="enum-section">
+          <mat-form-field appearance="outline">
+            <mat-label>Allowed values</mat-label>
+            <mat-chip-grid #chipGrid aria-label="Allowed enum values">
+              @for (val of allowedValues(); track val) {
+                <mat-chip-row (removed)="removeEnumValue(val)">
+                  <span class="mono">{{ val }}</span>
+                  <button
+                    matChipRemove
+                    type="button"
+                    [attr.aria-label]="'Remove ' + val"
+                  >
+                    <mat-icon>cancel</mat-icon>
+                  </button>
+                </mat-chip-row>
+              }
+            </mat-chip-grid>
+            <input
+              [formControl]="enumInputControl"
+              [matChipInputFor]="chipGrid"
+              [matChipInputSeparatorKeyCodes]="separatorKeys"
+              matChipInputAddOnBlur
+              (matChipInputTokenEnd)="addEnumValue($event)"
+              placeholder="Type value and press Enter or comma..."
+            />
+            <mat-hint>Required, unique, up to 50 values (max 50 chars each)</mat-hint>
+          </mat-form-field>
+          @if (enumError(); as errText) {
+            <p class="app-text-error" role="alert">{{ errText }}</p>
+          }
+        </div>
+      } @else {
+        <p class="app-card-sub app-text-muted">
+          No extra settings for {{ dataType }} data points.
+        </p>
+      }
+    }
+
+    @if (saving() || loadingCatalog()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [disabled]="saving()" (click)="cancel()">
+      Cancel
+    </button>
+    <button mat-flat-button type="submit" [disabled]="saving() || loadingCatalog()">
+      {{ saving() ? 'Saving...' : isEdit ? 'Save changes' : 'Add data point' }}
+    </button>
+  </mat-dialog-actions>
+</form>

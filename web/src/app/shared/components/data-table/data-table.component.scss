@@ -1,0 +1,45 @@
+.table-loading {
+  padding: 32px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.clickable-row {
+  cursor: pointer;
+}
+
+.cell-bold {
+  font-weight: 500;
+  color: var(--mat-sys-on-surface);
+}
+
+.cell-nowrap {
+  white-space: nowrap;
+}
+
+.cell-truncated {
+  display: block;
+  max-width: 340px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.cell-time {
+  white-space: nowrap;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.cell-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.chip-overflow {
+  color: var(--mat-sys-on-surface-variant);
+  cursor: default;
+}
