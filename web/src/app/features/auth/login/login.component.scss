@@ -1,3 +1,17 @@
+.login-brand {
+  margin-bottom: 20px;
+}
+
+.login-brand__logo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 1;
+  display: block;
+  border-radius: 8px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  object-fit: cover;
+}
+
 .auth-header {
   margin-bottom: 20px;
 }
