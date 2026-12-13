@@ -23,6 +23,10 @@ public class AppUser extends BaseEntity {
     @Column(name = "org_id")
     private Long orgId;
 
+    @Setter
+    @Column(name = "role_id")
+    private Long roleId;
+
     @Column(name = "email", nullable = false, updatable = false, unique = true, length = 255)
     private String email;
 
@@ -59,7 +63,20 @@ public class AppUser extends BaseEntity {
             UserType userType,
             UserStatus status,
             boolean mustChangePassword) {
+        this(orgId, null, email, passwordHash, fullName, userType, status, mustChangePassword);
+    }
+
+    public AppUser(
+            Long orgId,
+            Long roleId,
+            String email,
+            String passwordHash,
+            String fullName,
+            UserType userType,
+            UserStatus status,
+            boolean mustChangePassword) {
         this.orgId = orgId;
+        this.roleId = roleId;
         this.email = email.trim().toLowerCase(Locale.ROOT);
         this.passwordHash = passwordHash;
         this.fullName = fullName;

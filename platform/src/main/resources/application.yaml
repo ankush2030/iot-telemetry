@@ -1,10 +1,12 @@
 spring:
+  config:
+    import: optional:file:.env[.properties],optional:file:platform/.env[.properties]
   application:
     name: platform
   datasource:
-    url: jdbc:postgresql://localhost:5432/iot_platform
-    username: iot
-    password: iot
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:iot_platform}
+    username: ${POSTGRES_USER:iot}
+    password: ${POSTGRES_PASSWORD:iot}
   jpa:
     open-in-view: false            # no lazy DB access from controllers; forces clean service-layer design
     hibernate:
@@ -27,7 +29,7 @@ spring:
       pageable:
         max-page-size: 100
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
 management:
   endpoints:
     web:
@@ -46,11 +48,11 @@ logging:
 app:
   security:
     jwt:
-      secret: ${JWT_SECRET:ZGV2LW9ubHktc2VjcmV0LWtleS1mb3ItaW90LXBsYXRmb3JtLTMyYnl0ZXM=}
-      issuer: iot-platform
-      access-token-ttl: 1h
+      secret: ${JWT_SECRET}
+      issuer: ${JWT_ISSUER}
+      access-token-ttl: ${JWT_ACCESS_TOKEN_TTL:1h}
   bootstrap:
     admin:
-      email: ${BOOTSTRAP_ADMIN_EMAIL:admin@iot.local}
-      password: ${BOOTSTRAP_ADMIN_PASSWORD:Admin@1234}
+      email: ${BOOTSTRAP_ADMIN_EMAIL}
+      password: ${BOOTSTRAP_ADMIN_PASSWORD}
       full-name: ${BOOTSTRAP_ADMIN_NAME:Platform Admin}
