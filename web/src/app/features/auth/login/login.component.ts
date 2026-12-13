@@ -8,6 +8,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -18,6 +19,13 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { applyServerErrors } from '../../../core/http/problem-detail';
 import { ErrorBannerComponent } from '../../../shared/components/error-banner/error-banner.component';
 
+const REMEMBER_CREDENTIALS_KEY = 'iot_telemetry_remembered_credentials';
+
+interface RememberedCredentials {
+  email: string;
+  password: string;
+}
+
 @Component({
   selector: 'app-login',
   standalone: true,
@@ -25,6 +33,7 @@ import { ErrorBannerComponent } from '../../../shared/components/error-banner/er
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
+    MatCheckboxModule,
     MatButtonModule,
     MatIconModule,
     MatProgressBarModule,
@@ -45,9 +54,12 @@ export class LoginComponent {
   protected readonly submitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
 
+  private readonly saved = this.readRememberedCredentials();
+
   protected readonly form = this.fb.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required]],
+    email: [this.saved?.email ?? '', [Validators.required, Validators.email]],
+    password: [this.saved?.password ?? '', [Validators.required]],
+    rememberMe: [true],
   });
 
   protected submit(): void {
@@ -62,14 +74,18 @@ export class LoginComponent {
     this.errorMessage.set(null);
     this.submitting.set(true);
 
+    const { email, password, rememberMe } = this.form.getRawValue();
+
     this.authService
-      .login(this.form.getRawValue())
+      .login({ email, password })
       .pipe(
         finalize(() => this.submitting.set(false)),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
         next: (user) => {
+          this.persistRememberedCredentials(rememberMe, { email, password });
+
           if (user.mustChangePassword) {
             void this.router.navigate(['/change-password']);
             return;
@@ -91,5 +107,36 @@ export class LoginComponent {
           this.errorMessage.set(detail ?? 'Unable to sign in. Please try again.');
         },
       });
+  }
+
+  private readRememberedCredentials(): RememberedCredentials | null {
+    try {
+      const raw = localStorage.getItem(REMEMBER_CREDENTIALS_KEY);
+      if (!raw) {
+        return null;
+      }
+      const parsed = JSON.parse(raw) as Partial<RememberedCredentials>;
+      if (typeof parsed.email === 'string' && typeof parsed.password === 'string') {
+        return { email: parsed.email, password: parsed.password };
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  private persistRememberedCredentials(
+    remember: boolean,
+    credentials: RememberedCredentials,
+  ): void {
+    try {
+      if (remember) {
+        localStorage.setItem(REMEMBER_CREDENTIALS_KEY, JSON.stringify(credentials));
+      } else {
+        localStorage.removeItem(REMEMBER_CREDENTIALS_KEY);
+      }
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
   }
 }

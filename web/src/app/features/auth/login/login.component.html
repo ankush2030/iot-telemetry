@@ -54,6 +54,10 @@
     }
   </mat-form-field>
 
+  <div class="remember-row">
+    <mat-checkbox formControlName="rememberMe">Remember me</mat-checkbox>
+  </div>
+
   @if (submitting()) {
     <mat-progress-bar mode="indeterminate" />
   }
