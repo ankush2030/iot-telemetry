@@ -7,6 +7,7 @@ import com.ankush.iot.platform.catalog.entity.AssetType;
 import com.ankush.iot.platform.catalog.entity.AssetTypeDataPoint;
 import com.ankush.iot.platform.catalog.entity.DataPoint;
 import com.ankush.iot.platform.catalog.entity.DataType;
+import com.ankush.iot.platform.catalog.repository.AssetTemplateDataPointRepository;
 import com.ankush.iot.platform.catalog.repository.AssetTypeDataPointRepository;
 import com.ankush.iot.platform.catalog.repository.AssetTypeRepository;
 import com.ankush.iot.platform.catalog.repository.DataPointRepository;
@@ -29,6 +30,7 @@ public class AssetTypeDataPointService {
     private final AssetTypeRepository assetTypeRepository;
     private final DataPointRepository dataPointRepository;
     private final AssetTypeDataPointRepository mappingRepository;
+    private final AssetTemplateDataPointRepository templateDataPointRepository;
 
     public List<AssetTypeDataPointResponse> list(Long assetTypeId) {
         if (!assetTypeRepository.existsById(assetTypeId)) {
@@ -77,8 +79,12 @@ public class AssetTypeDataPointService {
 
     @Transactional
     public void remove(Long assetTypeId, Long dataPointId) {
-        // later (templates phase): 409 if a template uses this mapping
-        mappingRepository.delete(findOrThrow(assetTypeId, dataPointId));
+        AssetTypeDataPoint mapping = findOrThrow(assetTypeId, dataPointId);
+        if (templateDataPointRepository.existsByAssetTypeDataPointId(mapping.getId())) {
+            throw new ConflictException(
+                    "Cannot remove: this data point mapping is used by one or more asset templates");
+        }
+        mappingRepository.delete(mapping);
     }
 
     // ---------- helpers ----------
